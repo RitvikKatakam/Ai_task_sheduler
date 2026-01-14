@@ -1,0 +1,17 @@
+Tokenization
+Lemmatization
+TF-IDF
+Named Entity Recognition (NER)
+Intent Classification
+Sentence Embeddings
+Cosine Similarity
+Task Decomposition
+Directed Acyclic Graph (DAG)
+Topological Sorting
+Priority-Based Scheduling
+Heuristic Scheduling
+Constraint Satisfaction
+Dynamic Re-planning
+Rule-Based Scoring
+Progress Tracking
+Template-Based Natural Language Generation

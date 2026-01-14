@@ -1,0 +1,7 @@
+streamlit
+spacy
+nltk
+scikit-learn
+sentence-transformers
+networkx
+langchain-groq
