@@ -12,23 +12,147 @@ from utils.notifications import should_notify
 from data.state import init_state, save_state
 
 # ---------------- CONFIG ----------------
-st.set_page_config("NLP To-Do App", "🧠", layout="wide")
+st.set_page_config(
+    page_title="TaskMind AI",
+    page_icon="🤖",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 
-# ---------------- USER LOGIN ----------------
-username = st.text_input("👤 Enter your name")
+# ---------------- CLEAN WHITE UI + BLUE/GREEN BUTTONS ----------------
+st.markdown("""
+<style>
+/* -------- GLOBAL -------- */
+html, body, [data-testid="stAppViewContainer"] {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background-color: #ffffff !important;
+    border-right: 1px solid #cccccc !important;
+}
+
+/* Text */
+h1, h2, h3, h4, p, span, label, div {
+    color: #000000 !important;
+}
+
+/* -------- INPUTS -------- */
+input, textarea, select {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: 1.5px solid #000000 !important;
+    border-radius: 6px !important;
+}
+
+/* -------- BUTTONS (BLUE → GREEN) -------- */
+.stButton > button {
+    background: linear-gradient(135deg, #1e90ff, #00c853) !important;
+    color: #ffffff !important;
+    border-radius: 6px !important;
+    border: none !important;
+    font-weight: 600 !important;
+}
+
+.stButton > button:hover {
+    background: linear-gradient(135deg, #1565c0, #00a152) !important;
+}
+
+/* -------- DATE INPUT -------- */
+[data-testid="stDateInput"] input {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: 2px solid #000000 !important;
+}
+
+/* Calendar */
+.react-datepicker,
+.react-datepicker__header,
+.react-datepicker__month,
+.react-datepicker__day,
+.react-datepicker__day-name,
+.react-datepicker__current-month {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+/* Selected date */
+.react-datepicker__day--selected,
+.react-datepicker__day--keyboard-selected {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+}
+
+/* Hover date */
+.react-datepicker__day:hover {
+    background-color: #e6e6e6 !important;
+    color: #000000 !important;
+}
+
+/* -------- TIME INPUT -------- */
+[data-testid="stTimeInput"] input {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: 2px solid #000000 !important;
+}
+
+/* Time dropdown */
+.react-datepicker__time-container,
+.react-datepicker__time-box,
+.react-datepicker__time-list,
+.react-datepicker__time-list-item {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+/* Hover time */
+.react-datepicker__time-list-item:hover {
+    background-color: #e6e6e6 !important;
+    color: #000000 !important;
+}
+
+/* -------- METRICS -------- */
+[data-testid="metric-container"] {
+    background-color: #ffffff !important;
+    border: 1px solid #000000 !important;
+    border-radius: 6px;
+}
+
+/* -------- EXPANDERS -------- */
+.streamlit-expanderHeader {
+    background-color: #ffffff !important;
+    border: 1px solid #000000 !important;
+    border-radius: 6px;
+}
+
+/* -------- SCROLLBAR -------- */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-thumb {
+    background: #cccccc;
+    border-radius: 4px;
+}
+</style>
+""", unsafe_allow_html=True)
+
+# ---------------- HEADER ----------------
+st.title("🤖 TaskMind AI")
+st.caption("NLP-powered task scheduler")
+
+# ---------------- USER ----------------
+username = st.sidebar.text_input("Enter your name")
 if not username:
     st.stop()
 
-st.title(f"🧠 {username}'s Workspace")
-st.caption("Shared NLP-powered task management")
-
-# ---------------- GLOBAL STATE ----------------
+# ---------------- STATE ----------------
 if "state" not in st.session_state:
     st.session_state.state = init_state()
 
 state = st.session_state.state
 
-# Initialize user if new
 if username not in state:
     state[username] = {
         "active": [],
@@ -38,15 +162,14 @@ if username not in state:
     save_state(state)
 
 # ---------------- ADD TASK ----------------
-st.subheader("➕ Add Task")
-
+st.subheader("Add Task")
 task_input = st.text_input("Task description")
 
-col_date, col_time = st.columns(2)
-with col_date:
-    selected_date = st.date_input("📅 Due date", value=None)
-with col_time:
-    selected_time = st.time_input("⏰ Due time", value=None)
+col1, col2 = st.columns(2)
+with col1:
+    selected_date = st.date_input("Due date", value=None)
+with col2:
+    selected_time = st.time_input("Due time", value=None)
 
 if st.button("Add Task"):
     if classify_intent(task_input) == "ADD":
@@ -72,90 +195,61 @@ if st.button("Add Task"):
 
             state[username]["active"].append(task)
             save_state(state)
-            st.success("Task added")
+            st.success("Task added successfully")
 
-# ---------------- MY TASKS ----------------
-st.subheader("📋 My Tasks")
-
-my_tasks = schedule(state[username]["active"])
+# ---------------- ACTIVE TASKS ----------------
+st.subheader("My Tasks")
+tasks = schedule(state[username]["active"])
 
 def format_dt(dt):
     return dt.strftime("%d %b %Y %I:%M %p") if dt else "N/A"
 
-for task in my_tasks:
-    col1, col2, col3 = st.columns([4, 1, 1])
-
+for task in tasks:
+    col1, col2 = st.columns([4, 1])
     with col1:
         st.write(f"**{task['raw']}**")
-        st.caption(f"Priority: {task['priority']} | Due: {format_dt(task['due_datetime'])}")
-
+        st.caption(
+            f"Priority: {task['priority']} | Due: {format_dt(task['due_datetime'])}"
+        )
     with col2:
-        if st.button("✔ Done", key=f"done_{task['id']}"):
+        if st.button("Done", key=f"done_{task['id']}"):
             state[username]["archived"].append(task)
-            state[username]["history"].append(task)
             state[username]["active"] = [
-                t for t in state[username]["active"]
-                if t["id"] != task["id"]
+                t for t in state[username]["active"] if t["id"] != task["id"]
             ]
             save_state(state)
-            st.experimental_rerun()
+            st.rerun()
 
-    with col3:
-        if st.button("🗑 Delete", key=f"del_{task['id']}"):
-            state[username]["history"].append(task)
-            state[username]["active"] = [
-                t for t in state[username]["active"]
-                if t["id"] != task["id"]
-            ]
-            save_state(state)
-            st.experimental_rerun()
-
-# ---------------- NOTIFICATIONS (OWN TASKS ONLY) ----------------
+# ---------------- NOTIFICATIONS ----------------
 for task in state[username]["active"]:
     if should_notify(task):
-        st.toast(f"⏰ Reminder: {task['raw']}", icon="🔔")
+        st.toast(f"Reminder: {task['raw']}")
         task["notified"] = True
         save_state(state)
 
-# ---------------- TEAM TASKS (VIEW ONLY) ----------------
-st.subheader("👥 Team Tasks (View Only)")
-
-for user, data in state.items():
-    if user == username:
-        continue
-
-    with st.expander(f"📁 {user}'s Tasks"):
-        # Support legacy / malformed formats: data may be a dict with 'active', or a list
-        active_list = None
-        if isinstance(data, dict):
-            active = data.get("active")
-            if isinstance(active, list):
-                active_list = active
-        elif isinstance(data, list):
-            active_list = data
-
-        if not active_list:
-            st.write("No tasks or unexpected data format")
-            continue
-
-        for t in schedule(active_list):
-            st.write(f"• {t['raw']}")
-            st.caption(
-                f"Priority: {t['priority']} | Due: {format_dt(t['due_datetime'])}"
-            )
-
 # ---------------- ANALYTICS ----------------
-st.subheader("📊 My Analytics")
-
+st.subheader("Analytics")
 total = len(state[username]["active"]) + len(state[username]["archived"])
 completed = len(state[username]["archived"])
 
 st.metric("Total Tasks", total)
-st.metric("Completed", completed)
-st.metric("Completion Rate", f"{(completed/total*100):.1f}%" if total else "0%")
+st.metric("Completed Tasks", completed)
 
 # ---------------- AI SUMMARY ----------------
 summary = generate_llm_summary(state[username]["active"])
 if summary:
-    st.subheader("🤖 AI Summary (Powered by Grok)")
-    st.success(summary)
+    st.subheader("AI Summary")
+    st.info(summary)
+
+# ---------------- FOOTER ----------------
+st.markdown("---")
+st.markdown(
+    """
+    <div style="text-align:center; padding:12px;">
+        <p style="font-size:13px;">
+            Done by <strong>AI Student</strong>
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
