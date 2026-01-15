@@ -19,11 +19,11 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# ---------------- FORCE LIGHT THEME FOR PICKERS ----------------
+# ---------------- CSS: FORCE DATE & TIME WHITE ----------------
 st.markdown("""
 <style>
 
-/* ========== GLOBAL ========== */
+/* ================= GLOBAL ================= */
 html, body, [data-testid="stAppViewContainer"] {
     background-color: #ffffff !important;
     color: #000000 !important;
@@ -40,7 +40,7 @@ h1, h2, h3, h4, p, span, label, div {
     color: #000000 !important;
 }
 
-/* Inputs */
+/* ================= INPUTS ================= */
 input, textarea, select {
     background-color: #ffffff !important;
     color: #000000 !important;
@@ -48,7 +48,7 @@ input, textarea, select {
     border-radius: 6px !important;
 }
 
-/* Buttons */
+/* ================= BUTTONS ================= */
 .stButton > button {
     background: linear-gradient(135deg, #1e90ff, #00c853) !important;
     color: #ffffff !important;
@@ -61,87 +61,78 @@ input, textarea, select {
     background: linear-gradient(135deg, #1565c0, #00a152) !important;
 }
 
-/* ========== DATE & TIME INPUT BOXES ========== */
-[data-testid="stDateInput"] input,
-[data-testid="stTimeInput"] input {
+/* ================================================= */
+/* ✅ DATE INPUT BOX — FORCE WHITE */
+/* ================================================= */
+[data-testid="stDateInput"] input {
     background-color: #ffffff !important;
     color: #000000 !important;
     border: 2px solid #000000 !important;
 }
 
-/* ========== FORCE REACT-DATEPICKER LIGHT MODE ========== */
+/* Date picker popup */
 .react-datepicker {
     background-color: #ffffff !important;
     color: #000000 !important;
     border: 1px solid #000000 !important;
 }
 
-/* Header */
 .react-datepicker__header {
     background-color: #ffffff !important;
     border-bottom: 1px solid #000000 !important;
 }
 
-/* Month / Year text */
-.react-datepicker__current-month,
-.react-datepicker__day-name {
+.react-datepicker__day,
+.react-datepicker__day-name,
+.react-datepicker__current-month {
     color: #000000 !important;
-}
-
-/* Days */
-.react-datepicker__day {
     background-color: #ffffff !important;
-    color: #000000 !important;
 }
 
-/* Selected day */
 .react-datepicker__day--selected,
 .react-datepicker__day--keyboard-selected {
     background-color: #000000 !important;
     color: #ffffff !important;
 }
 
-/* Hover day */
 .react-datepicker__day:hover {
     background-color: #e6e6e6 !important;
     color: #000000 !important;
 }
 
-/* ========== TIME DROPDOWN ========== */
+/* ================================================= */
+/* ✅ TIME INPUT BOX — FORCE WHITE */
+/* ================================================= */
+[data-testid="stTimeInput"] input {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: 2px solid #000000 !important;
+}
+
+/* Time dropdown */
 .react-datepicker__time-container,
 .react-datepicker__time-box,
 .react-datepicker__time-list {
     background-color: #ffffff !important;
-    color: #000000 !important;
 }
 
-/* Time items */
 .react-datepicker__time-list-item {
     background-color: #ffffff !important;
     color: #000000 !important;
 }
 
-/* Hover time */
 .react-datepicker__time-list-item:hover {
     background-color: #e6e6e6 !important;
     color: #000000 !important;
 }
 
-/* ========== METRICS ========== */
+/* ================= METRICS ================= */
 [data-testid="metric-container"] {
     background-color: #ffffff !important;
     border: 1px solid #000000 !important;
     border-radius: 6px;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-    width: 8px;
-}
-::-webkit-scrollbar-thumb {
-    background: #cccccc;
-    border-radius: 4px;
-}
 </style>
 """, unsafe_allow_html=True)
 
@@ -159,7 +150,6 @@ if "state" not in st.session_state:
     st.session_state.state = init_state()
 
 state = st.session_state.state
-
 if username not in state:
     state[username] = {"active": [], "archived": [], "history": []}
     save_state(state)
@@ -220,27 +210,6 @@ for task in tasks:
             ]
             save_state(state)
             st.rerun()
-
-# ---------------- NOTIFICATIONS ----------------
-for task in state[username]["active"]:
-    if should_notify(task):
-        st.toast(f"Reminder: {task['raw']}")
-        task["notified"] = True
-        save_state(state)
-
-# ---------------- ANALYTICS ----------------
-st.subheader("Analytics")
-total = len(state[username]["active"]) + len(state[username]["archived"])
-completed = len(state[username]["archived"])
-
-st.metric("Total Tasks", total)
-st.metric("Completed Tasks", completed)
-
-# ---------------- AI SUMMARY ----------------
-summary = generate_llm_summary(state[username]["active"])
-if summary:
-    st.subheader("AI Summary")
-    st.info(summary)
 
 # ---------------- FOOTER ----------------
 st.markdown("---")
