@@ -19,10 +19,11 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# ---------------- CLEAN WHITE UI + BLUE/GREEN BUTTONS ----------------
+# ---------------- FORCE LIGHT THEME FOR PICKERS ----------------
 st.markdown("""
 <style>
-/* -------- GLOBAL -------- */
+
+/* ========== GLOBAL ========== */
 html, body, [data-testid="stAppViewContainer"] {
     background-color: #ffffff !important;
     color: #000000 !important;
@@ -39,7 +40,7 @@ h1, h2, h3, h4, p, span, label, div {
     color: #000000 !important;
 }
 
-/* -------- INPUTS -------- */
+/* Inputs */
 input, textarea, select {
     background-color: #ffffff !important;
     color: #000000 !important;
@@ -47,7 +48,7 @@ input, textarea, select {
     border-radius: 6px !important;
 }
 
-/* -------- BUTTONS (BLUE → GREEN) -------- */
+/* Buttons */
 .stButton > button {
     background: linear-gradient(135deg, #1e90ff, #00c853) !important;
     color: #ffffff !important;
@@ -60,48 +61,61 @@ input, textarea, select {
     background: linear-gradient(135deg, #1565c0, #00a152) !important;
 }
 
-/* -------- DATE INPUT -------- */
-[data-testid="stDateInput"] input {
-    background-color: #ffffff !important;
-    color: #000000 !important;
-    border: 2px solid #000000 !important;
-}
-
-/* Calendar */
-.react-datepicker,
-.react-datepicker__header,
-.react-datepicker__month,
-.react-datepicker__day,
-.react-datepicker__day-name,
-.react-datepicker__current-month {
-    background-color: #ffffff !important;
-    color: #000000 !important;
-}
-
-/* Selected date */
-.react-datepicker__day--selected,
-.react-datepicker__day--keyboard-selected {
-    background-color: #000000 !important;
-    color: #ffffff !important;
-}
-
-/* Hover date */
-.react-datepicker__day:hover {
-    background-color: #e6e6e6 !important;
-    color: #000000 !important;
-}
-
-/* -------- TIME INPUT -------- */
+/* ========== DATE & TIME INPUT BOXES ========== */
+[data-testid="stDateInput"] input,
 [data-testid="stTimeInput"] input {
     background-color: #ffffff !important;
     color: #000000 !important;
     border: 2px solid #000000 !important;
 }
 
-/* Time dropdown */
+/* ========== FORCE REACT-DATEPICKER LIGHT MODE ========== */
+.react-datepicker {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #000000 !important;
+}
+
+/* Header */
+.react-datepicker__header {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #000000 !important;
+}
+
+/* Month / Year text */
+.react-datepicker__current-month,
+.react-datepicker__day-name {
+    color: #000000 !important;
+}
+
+/* Days */
+.react-datepicker__day {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+/* Selected day */
+.react-datepicker__day--selected,
+.react-datepicker__day--keyboard-selected {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+}
+
+/* Hover day */
+.react-datepicker__day:hover {
+    background-color: #e6e6e6 !important;
+    color: #000000 !important;
+}
+
+/* ========== TIME DROPDOWN ========== */
 .react-datepicker__time-container,
 .react-datepicker__time-box,
-.react-datepicker__time-list,
+.react-datepicker__time-list {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+/* Time items */
 .react-datepicker__time-list-item {
     background-color: #ffffff !important;
     color: #000000 !important;
@@ -113,21 +127,14 @@ input, textarea, select {
     color: #000000 !important;
 }
 
-/* -------- METRICS -------- */
+/* ========== METRICS ========== */
 [data-testid="metric-container"] {
     background-color: #ffffff !important;
     border: 1px solid #000000 !important;
     border-radius: 6px;
 }
 
-/* -------- EXPANDERS -------- */
-.streamlit-expanderHeader {
-    background-color: #ffffff !important;
-    border: 1px solid #000000 !important;
-    border-radius: 6px;
-}
-
-/* -------- SCROLLBAR -------- */
+/* Scrollbar */
 ::-webkit-scrollbar {
     width: 8px;
 }
@@ -154,11 +161,7 @@ if "state" not in st.session_state:
 state = st.session_state.state
 
 if username not in state:
-    state[username] = {
-        "active": [],
-        "archived": [],
-        "history": []
-    }
+    state[username] = {"active": [], "archived": [], "history": []}
     save_state(state)
 
 # ---------------- ADD TASK ----------------
@@ -208,9 +211,7 @@ for task in tasks:
     col1, col2 = st.columns([4, 1])
     with col1:
         st.write(f"**{task['raw']}**")
-        st.caption(
-            f"Priority: {task['priority']} | Due: {format_dt(task['due_datetime'])}"
-        )
+        st.caption(f"Priority: {task['priority']} | Due: {format_dt(task['due_datetime'])}")
     with col2:
         if st.button("Done", key=f"done_{task['id']}"):
             state[username]["archived"].append(task)
@@ -244,12 +245,6 @@ if summary:
 # ---------------- FOOTER ----------------
 st.markdown("---")
 st.markdown(
-    """
-    <div style="text-align:center; padding:12px;">
-        <p style="font-size:13px;">
-            Done by <strong>AI Student</strong>
-        </p>
-    </div>
-    """,
+    "<p style='text-align:center; font-size:13px;'>Done by <strong>AI Student</strong></p>",
     unsafe_allow_html=True
 )
